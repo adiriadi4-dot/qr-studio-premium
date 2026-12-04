@@ -117,7 +117,7 @@
     .download-center { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
     .download-center label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
     .download-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; transition: var(--transition); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; transition: var(--transition); text-decoration: none; }
     .btn svg { width: 17px; height: 17px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--navy-900); color: var(--white); }
@@ -194,7 +194,7 @@
   </style>
 </head>
 <body>
-  <!-- Modal Login Email Pembelian (English Edition) -->
+  <!-- Modal Login Email Pembelian (English Edition with Direct Gumroad Checkout) -->
   <div id="licenseModal" class="license-modal-overlay">
     <div class="license-modal-card">
       <div class="brand" style="margin-bottom: 16px;">
@@ -220,9 +220,12 @@
         Access App
       </button>
       
-      <div style="text-align: center; margin-top: 14px;">
-        <a href="https://muhammadriadi.gumroad.com" target="_blank" style="font-size: 0.78rem; color: #2563EB; text-decoration: none; font-weight: 600;">
-          Don't have a license? Buy on Gumroad →
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #E2E8F0; text-align: center;">
+        <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 8px;">
+          Don't have a license yet or reached your 3-device limit?
+        </p>
+        <a href="https://muhammadriadi.gumroad.com/l/qr-studiopro?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm w-full">
+          Get Instant License on Gumroad →
         </a>
       </div>
     </div>
@@ -594,6 +597,7 @@
       // --- SISTEM PEMBATASAN 3 AKUN BERBASIS EMAIL PEMBELIAN ---
       const REGISTRY_STORAGE_KEY = 'qr_studio_email_registry_v1';
       const CURRENT_SESSION_KEY = 'qr_studio_active_buyer_email';
+      const CHECKOUT_URL = 'https://muhammadriadi.gumroad.com/l/qr-studiopro?wanted=true';
 
       const modal = document.getElementById('licenseModal');
       const emailInput = document.getElementById('buyerEmailInput');
@@ -634,7 +638,7 @@
         }
 
         if (currentUsage >= 3) {
-          licenseError.innerHTML = `Email <b>${emailVal}</b> has reached the maximum limit of 3 devices.<br>A 4th device requires a <a href='https://muhammadriadi.gumroad.com' target='_blank' style='color:#B91C1C; font-weight:bold;'>new purchase on Gumroad</a> to get a dedicated email license.`;
+          licenseError.innerHTML = `Email <b>${emailVal}</b> has reached the maximum limit of 3 devices.<br>A 4th device requires a <a href="${CHECKOUT_URL}" target="_blank" rel="noopener noreferrer" style="color:#B91C1C; font-weight:800; text-decoration:underline;">new license purchase here</a> to unlock access.`;
           licenseError.classList.remove('hidden');
           return;
         }
