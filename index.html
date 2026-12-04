@@ -11,6 +11,7 @@
   <!-- CDN Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <style>
     :root {
@@ -115,7 +116,7 @@
     .encoded-preview-box code { display: block; font-size: 0.78rem; color: var(--navy-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .download-center { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
     .download-center label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
-    .download-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .download-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; transition: var(--transition); }
     .btn svg { width: 17px; height: 17px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -196,7 +197,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Mobile Header -->
     <header class="mobile-header">
       <div class="brand">
         <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 11H18V18H11V11ZM13 13V16H16V13H13Z" fill="white"/><path d="M22 11H29V18H22V11ZM24 13V16H27V13H24Z" fill="white"/><path d="M11 22H18V29H11V22ZM13 24V27H16V24H13Z" fill="white"/></svg>
@@ -208,7 +208,6 @@
       <button id="mobileMenuBtn" class="icon-btn" aria-label="Toggle Menu"><i data-lucide="menu"></i></button>
     </header>
 
-    <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
         <div class="brand">
@@ -238,7 +237,6 @@
       </div>
     </aside>
 
-    <!-- Main Workspace -->
     <main class="main-content">
       <div class="topbar">
         <div>
@@ -275,7 +273,7 @@
           <div class="card hero-banner">
             <span class="pill-accent">Commercial Ready • No Account Needed</span>
             <h2>Design High-Converting QR Codes for Your Business in Seconds</h2>
-            <p>Generate print-ready PNGs up to 1024px for product packaging, restaurant tables, Wi-Fi access, vCards, and social media growth.</p>
+            <p>Generate print-ready PNGs and PDFs up to 1024px for product packaging, restaurant tables, Wi-Fi access, vCards, and social media growth.</p>
             <div class="btn-group">
               <button class="btn btn-electric" data-goto="create"><i data-lucide="wand-2"></i> Start Creating</button>
               <button class="btn btn-outline-light" data-goto="templates"><i data-lucide="sparkles"></i> Explore Templates</button>
@@ -329,7 +327,11 @@
             </div>
 
             <div class="card mt-20">
-              <div class="card-header"><h3>2. Enter Content Details</h3></div>
+              <div class="card-header"><h3>2. Enter Content & Custom Name</h3></div>
+              <div class="form-group">
+                <label for="customQrNameInput">Custom QR Name / Identifier (Used for File & History)</label>
+                <input type="text" id="customQrNameInput" placeholder="e.g. Menu Meja 01 / Promo Toko Tokopedia" />
+              </div>
               <form id="qrContentForm" novalidate>
                 <div id="dynamicFieldsContainer"></div>
                 <div id="formErrorBanner" class="error-banner hidden" role="alert"></div>
@@ -406,14 +408,15 @@
               </div>
 
               <div class="download-center">
-                <label for="exportSizeSelect">Download Resolution (PNG)</label>
+                <label for="exportSizeSelect">Download Resolution & Format</label>
+                <select id="exportSizeSelect" class="form-select">
+                  <option value="256">256 × 256 px (Web / Social)</option>
+                  <option value="512" selected>512 × 512 px (Standard Print)</option>
+                  <option value="1024">1024 × 1024 px (High-Res Packaging)</option>
+                </select>
                 <div class="download-row">
-                  <select id="exportSizeSelect" class="form-select">
-                    <option value="256">256 × 256 px (Web / Social)</option>
-                    <option value="512" selected>512 × 512 px (Standard Print)</option>
-                    <option value="1024">1024 × 1024 px (High-Res Packaging)</option>
-                  </select>
-                  <button type="button" id="downloadPngBtn" class="btn btn-primary"><i data-lucide="download"></i> Download PNG</button>
+                  <button type="button" id="downloadPngBtn" class="btn btn-primary w-full"><i data-lucide="download"></i> Download PNG</button>
+                  <button type="button" id="downloadPdfBtn" class="btn btn-electric w-full"><i data-lucide="file-text"></i> Download PDF</button>
                 </div>
                 <button type="button" id="saveHistoryBtn" class="btn btn-secondary w-full mt-10"><i data-lucide="bookmark-plus"></i> Save to QR History</button>
               </div>
@@ -521,34 +524,32 @@
           <div class="card">
             <h3>How to Use QR STUDIO PREMIUM</h3>
             <ol class="guide-steps">
-              <li><strong>Choose Format:</strong> Select from 11 QR types including Website URL, WhatsApp, Wi-Fi, vCard, or social media profiles.</li>
-              <li><strong>Enter Valid Data:</strong> Fill in the required fields. Live validation checks URLs, phone numbers, and Wi-Fi credentials automatically.</li>
-              <li><strong>Brand Your QR:</strong> Apply preset color schemes or custom hex colors while keeping high contrast for instant camera scanning.</li>
-              <li><strong>Export High-Res PNG:</strong> Download in 256px (digital), 512px (flyers/menus), or 1024px (packaging/banners).</li>
-              <li><strong>Bulk Production:</strong> Switch to <em>Bulk Generator</em> to turn up to 50 rows of links or inventory codes into a single downloadable ZIP archive.</li>
+              <li><strong>Custom Name & Format:</strong> Beri nama QR Anda, lalu pilih dari 11 tipe QR code.</li>
+              <li><strong>Enter Valid Data:</strong> Isi formulir dengan data yang valid.</li>
+              <li><strong>Brand Your QR:</strong> Atur warna, bingkai caption, dan periksa kontras warna.</li>
+              <li><strong>Export PNG & PDF:</strong> Unduh dalam bentuk gambar PNG resolusi tinggi atau dokumen PDF siap cetak.</li>
+              <li><strong>Bulk Production:</strong> Ubah puluhan data menjadi arsip ZIP dalam satu klik.</li>
             </ol>
           </div>
 
           <div class="card">
             <h3>Scanning Best Practices</h3>
             <ul class="best-practices">
-              <li><strong>Maintain High Contrast:</strong> Dark QR modules on a light background scan fastest across all iOS and Android cameras.</li>
-              <li><strong>Leave Quiet Zone:</strong> QR Studio automatically preserves a clean margin around the QR matrix—avoid cropping it tightly.</li>
-              <li><strong>Test Before Printing:</strong> Always scan your exported PNG with two different smartphones before mass printing packaging or menus.</li>
-              <li><strong>Connectivity Note:</strong> An internet connection is only needed on initial load to fetch CDN icons, fonts, and QR/ZIP scripts. All QR generation occurs locally in your browser.</li>
+              <li><strong>Maintain High Contrast:</strong> Gunakan warna gelap untuk modul QR dan warna terang untuk latar belakang.</li>
+              <li><strong>Leave Quiet Zone:</strong> QR Studio otomatis merawat margin putih agar mudah dibaca kamera handphone.</li>
+              <li><strong>Test Before Printing:</strong> Selalu pindai hasil unduhan Anda sebelum dicetak massal.</li>
             </ul>
           </div>
 
           <div class="card full-span">
             <h3>Product & Open-Source Attribution</h3>
-            <p class="helper-text"><strong>QR STUDIO PREMIUM v1.0.0</strong> — Built with HTML5, CSS3, and Vanilla JavaScript. Zero backend required. Licensed for commercial deployment under MIT & standard commercial licensing terms. Third-party libraries used: <code>QRCode.js</code>, <code>JSZip</code>, and <code>Lucide Icons</code>.</p>
+            <p class="helper-text"><strong>QR STUDIO PREMIUM v1.0.0</strong> — 100% Client-Side SPA. Powered by QRCode.js, JSZip, jsPDF, and Lucide Icons.</p>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Embedded JavaScript Engine -->
@@ -866,6 +867,7 @@
       const state = {
         activeView: 'dashboard',
         qrType: 'url',
+        customName: '',
         formData: { url: 'https://example.com' },
         fgColor: '#0F172A',
         bgColor: '#FFFFFF',
@@ -905,6 +907,11 @@
 
       document.querySelectorAll('[data-quick-type]').forEach((tile) => {
         tile.addEventListener('click', () => { selectQRType(tile.dataset.quickType); switchView('create'); });
+      });
+
+      const customNameInput = document.getElementById('customQrNameInput');
+      customNameInput.addEventListener('input', () => {
+        state.customName = customNameInput.value;
       });
 
       function renderDynamicForm(useDefaults = true) {
@@ -958,7 +965,7 @@
         } else {
           state.isValid = true;
           state.currentPayload = result.payload;
-          state.currentLabel = result.label;
+          state.currentLabel = state.customName.trim() || result.label;
           errorBanner.classList.add('hidden');
         }
 
@@ -970,8 +977,9 @@
         cardFrame.style.color = state.fgColor;
 
         const captionEl = document.getElementById('qrCaptionPreview');
-        if (state.caption.trim()) {
-          captionEl.textContent = state.caption.trim();
+        const displayCaption = state.customName.trim() || state.caption.trim();
+        if (displayCaption) {
+          captionEl.textContent = displayCaption;
           captionEl.classList.remove('hidden');
         } else {
           captionEl.classList.add('hidden');
@@ -999,6 +1007,7 @@
         sizeRange.value = state.previewSize;
         document.getElementById('previewSizeLabel').textContent = state.previewSize;
         captionInput.value = state.caption;
+        customNameInput.value = state.customName;
       }
 
       fgInput.addEventListener('input', () => { state.fgColor = fgInput.value; syncDesignInputs(); updateLivePreview(); });
@@ -1024,13 +1033,14 @@
       captionInput.addEventListener('input', () => { state.caption = captionInput.value; updateLivePreview(); });
 
       document.getElementById('resetDesignBtn').addEventListener('click', () => {
-        state.fgColor = '#0F172A'; state.bgColor = '#FFFFFF'; state.previewSize = 240; state.caption = '';
+        state.fgColor = '#0F172A'; state.bgColor = '#FFFFFF'; state.previewSize = 240; state.caption = ''; state.customName = '';
         syncDesignInputs(); updateLivePreview(); showToast('Design settings reset to default.');
       });
 
       document.getElementById('clearFormBtn').addEventListener('click', () => {
         const config = QR_TYPES[state.qrType];
         config.fields.forEach((f) => { state.formData[f.name] = f.type === 'select' ? f.options[0] : ''; });
+        state.customName = '';
         renderDynamicForm(false); showToast('Form cleared.');
       });
 
@@ -1044,8 +1054,9 @@
       document.getElementById('downloadPngBtn').addEventListener('click', async () => {
         if (!state.isValid) { showToast('Please fix validation errors before downloading.', 'error'); return; }
         const exportSize = parseInt(document.getElementById('exportSizeSelect').value, 10) || 512;
+        const displayCaption = state.customName.trim() || state.caption.trim();
         const dataUrl = await buildExportDataURL({
-          text: state.currentPayload, size: exportSize, colorDark: state.fgColor, colorLight: state.bgColor, caption: state.caption
+          text: state.currentPayload, size: exportSize, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
         });
         const filename = `${sanitizeFilename(state.currentLabel)}-${exportSize}px.png`;
         const link = document.createElement('a');
@@ -1053,15 +1064,75 @@
         showToast(`Downloaded ${filename}`, 'success');
       });
 
+      // Download PDF Handler using jsPDF
+      document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+        if (!state.isValid) { showToast('Please fix validation errors before downloading PDF.', 'error'); return; }
+        if (typeof window.jspdf === 'undefined') {
+          showToast('jsPDF library is still loading. Please check connection.', 'error');
+          return;
+        }
+
+        const exportSize = 1024; // High-res for PDF
+        const displayCaption = state.customName.trim() || state.caption.trim();
+        const dataUrl = await buildExportDataURL({
+          text: state.currentPayload, size: exportSize, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        // Title / Header in PDF
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text('QR STUDIO PREMIUM', pageWidth / 2, 25, { align: 'center' });
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(11);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`Type: ${QR_TYPES[state.qrType].label} | Name: ${state.currentLabel}`, pageWidth / 2, 33, { align: 'center' });
+
+        // Add QR Image to Center of A4
+        const imgSize = 120;
+        const xPos = (pageWidth - imgSize) / 2;
+        const yPos = 45;
+        pdf.addImage(dataUrl, 'PNG', xPos, yPos, imgSize, imgSize);
+
+        // Footer payload box
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10);
+        pdf.setTextColor(51, 65, 85);
+        pdf.text('Encoded Data / Target:', 20, 182);
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 116, 139);
+        const splitText = pdf.splitTextToSize(state.currentPayload, pageWidth - 40);
+        pdf.text(splitText, 20, 190);
+
+        pdf.setFont('helvetica', 'italic');
+        pdf.setFontSize(8);
+        pdf.setTextColor(148, 163, 184);
+        pdf.text('Generated by QR Studio Premium • 100% Secure Local Client Processing', pageWidth / 2, pageHeight - 15, { align: 'center' });
+
+        const filename = `${sanitizeFilename(state.currentLabel)}.pdf`;
+        pdf.save(filename);
+        showToast(`Downloaded PDF: ${filename}`, 'success');
+      });
+
       document.getElementById('saveHistoryBtn').addEventListener('click', async () => {
         if (!state.isValid) { showToast('Fix form errors before saving.', 'error'); return; }
+        const displayCaption = state.customName.trim() || state.caption.trim();
         const thumbUrl = await buildExportDataURL({
-          text: state.currentPayload, size: 256, colorDark: state.fgColor, colorLight: state.bgColor, caption: state.caption
+          text: state.currentPayload, size: 256, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
         });
         QRHistoryManager.save({
           qrType: state.qrType, typeLabel: QR_TYPES[state.qrType].label, formData: { ...state.formData },
           payload: state.currentPayload, label: state.currentLabel, fgColor: state.fgColor, bgColor: state.bgColor,
-          caption: state.caption, thumbUrl
+          caption: displayCaption, thumbUrl
         });
         refreshHistoryUI();
         showToast('Saved to QR History!', 'success');
@@ -1088,7 +1159,7 @@
           btn.addEventListener('click', () => {
             const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.useTemplate);
             if (!tpl) return;
-            state.fgColor = tpl.fg; state.bgColor = tpl.bg; state.caption = tpl.caption;
+            state.fgColor = tpl.fg; state.bgColor = tpl.bg; state.caption = tpl.caption; state.customName = tpl.name;
             syncDesignInputs(); selectQRType(tpl.type, tpl.sampleData); switchView('create');
             showToast(`Loaded "${tpl.name}" template!`, 'success');
           });
@@ -1106,7 +1177,7 @@
         } else {
           recentContainer.innerHTML = items.slice(0, 4).map((item) => `
             <div class="recent-row">
-              <div style="min-width:0;"><span class="pill-info">${item.typeLabel}</span><div class="history-title mt-10" style="margin-bottom:0;">${item.payload}</div></div>
+              <div style="min-width:0;"><span class="pill-info">${item.typeLabel}</span><div class="history-title mt-10" style="margin-bottom:0;">${item.label}</div></div>
               <button type="button" class="btn btn-secondary btn-xs" data-reopen-id="${item.id}">Open</button>
             </div>
           `).join('');
@@ -1125,10 +1196,10 @@
               <div>
                 <div class="history-thumb" style="background:${item.bgColor};"><img src="${item.thumbUrl}" alt="${item.label}" width="130" height="130" /></div>
                 <div class="history-meta">${item.typeLabel} • ${new Date(item.createdAt).toLocaleDateString()}</div>
-                <div class="history-title" title="${item.payload.replace(/"/g, '&quot;')}">${item.payload}</div>
+                <div class="history-title" title="${item.label.replace(/"/g, '&quot;')}">${item.label}</div>
               </div>
               <div class="history-actions">
-                <button type="button" class="btn btn-primary btn-xs" style="flex:1;" data-reopen-id="${item.id}">Open in Studio</button>
+                <button type="button" class="btn btn-primary btn-xs" style="flex:1;" data-reopen-id="${item.id}">Open</button>
                 <button type="button" class="btn btn-danger btn-xs" data-delete-id="${item.id}">Delete</button>
               </div>
             </div>
@@ -1139,7 +1210,7 @@
           btn.addEventListener('click', () => {
             const found = items.find((i) => i.id === btn.dataset.reopenId);
             if (!found) return;
-            state.fgColor = found.fgColor; state.bgColor = found.bgColor; state.caption = found.caption || '';
+            state.fgColor = found.fgColor; state.bgColor = found.bgColor; state.caption = found.caption || ''; state.customName = found.label || '';
             syncDesignInputs(); selectQRType(found.qrType, found.formData); switchView('create');
             showToast('QR loaded into studio.');
           });
