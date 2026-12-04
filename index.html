@@ -194,35 +194,35 @@
   </style>
 </head>
 <body>
-  <!-- Modal Login Email Pembelian -->
+  <!-- Modal Login Email Pembelian (English Edition) -->
   <div id="licenseModal" class="license-modal-overlay">
     <div class="license-modal-card">
       <div class="brand" style="margin-bottom: 16px;">
         <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 11H18V18H11V11ZM13 13V16H16V13H13Z" fill="white"/><path d="M22 11H29V18H22V11ZM24 13V16H27V13H24Z" fill="white"/><path d="M11 22H18V29H11V22ZM13 24V27H16V24H13Z" fill="white"/></svg>
         <div>
           <div style="font-weight: 800; font-size: 1rem; color: #0F172A;">QR STUDIO <span class="badge-pro">PRO</span></div>
-          <div style="font-size: 0.72rem; color: #64748B;">Aktivasi Akun Otomatis</div>
+          <div style="font-size: 0.72rem; color: #64748B;">Automated Email Activation</div>
         </div>
       </div>
       
-      <h3 style="font-size: 1.1rem; margin-bottom: 8px; color: #0F172A;">Masukkan Email Pembelian Anda</h3>
+      <h3 style="font-size: 1.1rem; margin-bottom: 8px; color: #0F172A;">Enter Your Purchase Email</h3>
       <p class="helper-text" style="margin-bottom: 16px;">
-        1 Email pembelian di Gumroad berlaku otomatis untuk maksimal 3 perangkat. Jika melebihi 3 perangkat, login akan ditolak dan wajib melakukan pembelian baru.
+        Each purchase email is valid for up to 3 devices automatically. If a 4th device attempts login with the same email, access will be denied and a new purchase will be required.
       </p>
 
       <div class="form-group">
-        <input type="email" id="buyerEmailInput" placeholder="namaemail@gmail.com" />
+        <input type="email" id="buyerEmailInput" placeholder="yourname@email.com" />
       </div>
       
       <div id="licenseError" class="error-banner hidden" style="margin-bottom: 12px;"></div>
 
       <button type="button" id="loginEmailBtn" class="btn btn-primary w-full">
-        Login ke Aplikasi
+        Access App
       </button>
       
       <div style="text-align: center; margin-top: 14px;">
         <a href="https://muhammadriadi.gumroad.com" target="_blank" style="font-size: 0.78rem; color: #2563EB; text-decoration: none; font-weight: 600;">
-          Belum punya akses? Beli di Gumroad →
+          Don't have a license? Buy on Gumroad →
         </a>
       </div>
     </div>
@@ -362,7 +362,7 @@
               <div class="card-header"><h3>2. Enter Content & Custom Name</h3></div>
               <div class="form-group">
                 <label for="customQrNameInput">Custom QR Name / Identifier (Used for File & History)</label>
-                <input type="text" id="customQrNameInput" placeholder="e.g. Menu Meja 01 / Promo Toko" />
+                <input type="text" id="customQrNameInput" placeholder="e.g. Table 01 Menu / Promo Banner" />
               </div>
               <form id="qrContentForm" novalidate>
                 <div id="dynamicFieldsContainer"></div>
@@ -556,20 +556,20 @@
           <div class="card">
             <h3>How to Use QR STUDIO PREMIUM</h3>
             <ol class="guide-steps">
-              <li><strong>Email Login:</strong> Masukkan email pembelian Gumroad Anda untuk membuka aplikasi secara otomatis.</li>
-              <li><strong>Enter Valid Data:</strong> Isi formulir dengan data web, Wi-Fi, vCard, atau sosmed.</li>
-              <li><strong>Brand Your QR:</strong> Atur warna, bingkai caption, dan periksa kontras warna.</li>
-              <li><strong>Export PNG & PDF:</strong> Unduh dalam bentuk gambar PNG resolusi tinggi atau dokumen PDF siap cetak.</li>
-              <li><strong>Bulk Production:</strong> Ubah puluhan data menjadi arsip ZIP dalam satu klik.</li>
+              <li><strong>Email Login:</strong> Enter your Gumroad purchase email to unlock the application automatically.</li>
+              <li><strong>Enter Valid Data:</strong> Fill out the form with website, Wi-Fi, vCard, or social data.</li>
+              <li><strong>Brand Your QR:</strong> Customize colors, caption frames, and check color contrast.</li>
+              <li><strong>Export PNG & PDF:</strong> Download high-resolution PNG images or print-ready PDF documents.</li>
+              <li><strong>Bulk Production:</strong> Turn dozens of entries into a ZIP archive in one click.</li>
             </ol>
           </div>
 
           <div class="card">
             <h3>Scanning Best Practices</h3>
             <ul class="best-practices">
-              <li><strong>Maintain High Contrast:</strong> Gunakan warna gelap untuk modul QR dan warna terang untuk latar belakang.</li>
-              <li><strong>Leave Quiet Zone:</strong> QR Studio otomatis merawat margin putih agar mudah dibaca kamera handphone.</li>
-              <li><strong>Test Before Printing:</strong> Selalu pindai hasil unduhan Anda sebelum dicetak massal.</li>
+              <li><strong>Maintain High Contrast:</strong> Use dark colors for QR modules and light colors for backgrounds.</li>
+              <li><strong>Leave Quiet Zone:</strong> QR Studio automatically maintains white margins for smooth camera scanning.</li>
+              <li><strong>Test Before Printing:</strong> Always scan your downloaded exports before mass printing.</li>
             </ul>
           </div>
 
@@ -592,8 +592,6 @@
       }
 
       // --- SISTEM PEMBATASAN 3 AKUN BERBASIS EMAIL PEMBELIAN ---
-      // Daftar email pembeli yang sah dan jumlah perangkat yang sudah menggunakannya
-      // Struktur localStorage: { "email@gmail.com": 2 } (artinya sudah dipakai 2 perangkat)
       const REGISTRY_STORAGE_KEY = 'qr_studio_email_registry_v1';
       const CURRENT_SESSION_KEY = 'qr_studio_active_buyer_email';
 
@@ -602,7 +600,6 @@
       const loginBtn = document.getElementById('loginEmailBtn');
       const licenseError = document.getElementById('licenseError');
 
-      // Cek apakah browser ini sudah pernah login dengan email sah sebelumnya
       const activeEmail = localStorage.getItem(CURRENT_SESSION_KEY);
       if (activeEmail) {
         modal.classList.add('hidden');
@@ -612,12 +609,11 @@
         const emailVal = emailInput.value.trim().toLowerCase();
 
         if (!emailVal || !emailVal.includes('@')) {
-          licenseError.textContent = 'Silakan masukkan alamat email pembelian yang valid.';
+          licenseError.textContent = 'Please enter a valid purchase email address.';
           licenseError.classList.remove('hidden');
           return;
         }
 
-        // Ambil data database lokal (simulasi perangkat)
         let registry = {};
         try {
           const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
@@ -627,34 +623,29 @@
         }
 
         const currentUsage = registry[emailVal] || 0;
-
-        // Cek apakah perangkat ini sudah terdaftar sebelumnya untuk email ini
         const deviceRegisteredKey = `qr_device_registered_${emailVal}`;
         const isThisDeviceAlreadyRegistered = localStorage.getItem(deviceRegisteredKey) === 'true';
 
         if (isThisDeviceAlreadyRegistered) {
-          // Jika perangkat ini sudah pernah sukses login pakai email ini sebelumnya, izinkan masuk
           localStorage.setItem(CURRENT_SESSION_KEY, emailVal);
           modal.classList.add('hidden');
-          alert('Login Berhasil! Selamat datang kembali.');
+          alert('Login Successful! Welcome back.');
           return;
         }
 
-        // Jika perangkat baru dan sudah mencapai batas 3 perangkat
         if (currentUsage >= 3) {
-          licenseError.innerHTML = `Email <b>${emailVal}</b> telah mencapai batas maksimum 3 perangkat.<br>Akun ke-4 wajib melakukan <a href='https://muhammadriadi.gumroad.com' target='_blank' style='color:#B91C1C; font-weight:bold;'>pembelian baru di Gumroad</a> untuk mendapatkan akses email tersendiri.`;
+          licenseError.innerHTML = `Email <b>${emailVal}</b> has reached the maximum limit of 3 devices.<br>A 4th device requires a <a href='https://muhammadriadi.gumroad.com' target='_blank' style='color:#B91C1C; font-weight:bold;'>new purchase on Gumroad</a> to get a dedicated email license.`;
           licenseError.classList.remove('hidden');
           return;
         }
 
-        // Jika kuota masih ada (kurang dari 3), tambahkan perangkat ini!
         registry[emailVal] = currentUsage + 1;
         localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
         localStorage.setItem(deviceRegisteredKey, 'true');
         localStorage.setItem(CURRENT_SESSION_KEY, emailVal);
 
         modal.classList.add('hidden');
-        alert(`Login Berhasil! Perangkat ini terdaftar sebagai slot ke-${registry[emailVal]} dari 3 kuota maksimal.`);
+        alert(`Login Successful! This device is registered as slot #${registry[emailVal]} of 3 maximum quotas.`);
       });
       // --- END SISTEM LOGIN EMAIL ---
 
@@ -752,7 +743,7 @@
         phone: {
           label: 'Phone Number',
           fields: [
-            { name: 'phone', label: 'Phone Number (with country code) *', type: 'tel', placeholder: '+628123456789', default: '+15550192834', required: true }
+            { name: 'phone', label: 'Phone Number (with country code) *', type: 'tel', placeholder: '+15550192834', default: '+15550192834', required: true }
           ],
           buildPayload(data) {
             const raw = (data.phone || '').replace(/[^\d+]/g, '');
@@ -763,8 +754,8 @@
         whatsapp: {
           label: 'WhatsApp',
           fields: [
-            { name: 'waNumber', label: 'WhatsApp Number (Country code, no +) *', type: 'tel', placeholder: '6281234567890', default: '6281234567890', required: true },
-            { name: 'waMessage', label: 'Pre-filled Message', type: 'textarea', placeholder: 'Hi! I want to order...', default: 'Hi! I saw your QR code and want to order.' }
+            { name: 'waNumber', label: 'WhatsApp Number (Country code, no +) *', type: 'tel', placeholder: '15551234567', default: '15551234567', required: true },
+            { name: 'waMessage', label: 'Pre-filled Message', type: 'textarea', placeholder: 'Hi! I want to order...', default: 'Hi! I scanned your QR code and want to order.' }
           ],
           buildPayload(data) {
             const num = (data.waNumber || '').replace(/\D/g, '');
